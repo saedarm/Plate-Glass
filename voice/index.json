@@ -1,0 +1,750 @@
+{
+"odile": {
+"You came across four roofs with no shoes on?": [
+0,
+2.347
+],
+"Then keep off the broken glass until you fetch them. There'll be a lot of it.": [
+2.597,
+4.053
+],
+"Got your boots. Glass is just noise now.": [
+6.9,
+2.283
+],
+"He's up there now. Top of the glass. I fitted those windows, you know. The orange ones on his floor are laminated. Four hits each.": [
+9.433,
+6.976
+],
+"Go through the front, go in from the roof, or don't go in at all. I only sell the glass.": [
+16.659,
+4.395
+],
+"Take what you need off the bench. I'll sell him the replacements.": [
+21.303,
+3.477
+],
+"I have nine years of your work to undo in one night. Mine too.": [
+25.031,
+3.52
+],
+"If somebody asks, I was never open.": [
+28.801,
+2.155
+],
+"Over here, in the glass workshop. Bring your feet.": [
+31.205,
+2.816
+],
+"You are barefoot, remember? Go round it, or go slowly.": [
+34.271,
+2.923
+],
+"Corrigan is going for the roof. His helicopter is coming.": [
+37.444,
+3.349
+],
+"He's in the air. Bring it down.": [
+41.043,
+1.749
+],
+"You're on my floor. Again.": [
+43.043,
+1.6
+]
+},
+"nell": {
+"I've got a transmitter, four thousand records and nobody can hear me.": [
+0,
+5.696
+],
+"Corrigan's put jammers up. Three red boxes, three roofs. Kill them and you'll have something better to listen to than rain.": [
+5.946,
+10.624
+],
+"Nell's station is back on the air.": [
+16.82,
+2.539
+],
+"Somebody's shooting back. My listeners call him the Tenant. He rents a window, he fires twice, he moves out.": [
+19.609,
+9.835
+],
+"You'll see a red line before you hear him. If you're standing still when it settles, that's that.": [
+29.693,
+7.211
+],
+"The Tenant has vacated. You kept his sight.": [
+37.154,
+3.563
+],
+"You are listening to nothing, brought to you by Corrigan.": [
+40.967,
+4.181
+],
+"I'd play you something, but you'd have to stop shooting.": [
+45.398,
+3.627
+],
+"Ropes! They are coming down on ropes!": [
+49.275,
+2.667
+]
+},
+"sen": {
+"There's a wedding on top of the Marchetti. Was a wedding. Three of Corrigan's men are keeping what's left of it.": [
+0,
+5.717
+],
+"If they hear shooting they'll pull the guests off that roof and I won't know where to. So wait for the thunder. Then be quick.": [
+5.967,
+6.315
+],
+"The guests are out. Dr. Sen has beds for all of them.": [
+12.532,
+3.435
+],
+"I've two patients who need to fly out, and his helicopters go for anything in the air.": [
+16.217,
+4.629
+],
+"One less would open a gap. The pilot sits behind ordinary glass. So does the tail rotor, in the sense that nothing protects it.": [
+21.096,
+7.339
+],
+"Two patients got out through the gap you made.": [
+28.685,
+2.389
+],
+"I'd ask you to stop, but I've seen who you're shooting at.": [
+31.324,
+2.901
+],
+"Glass cuts are the easy ones. Clean edges.": [
+34.475,
+2.773
+],
+"You hit one of ours. She can walk. Stop, and start again when they settle.": [
+37.499,
+3.712
+],
+"They've moved the guests inside. Give it a minute and they'll come back up.": [
+41.461,
+3.733
+]
+},
+"teo": {
+"He cut the phones, so we sent the pigeons. So he caged the pigeons. What kind of man thinks of that?": [
+0,
+6.229
+],
+"Five cages. You hit the padlock, they know the way home. You hit a bird, you and me are finished.": [
+6.479,
+6.272
+],
+"All five birds are home. Teo says one of them brought a friend.": [
+13.001,
+3.989
+],
+"You want to hurt him? He keeps a book. Three books. Who owes what, all of us, back to our grandparents.": [
+17.241,
+5.867
+],
+"They are in the back offices, one floor down from the roof. There is a vent. I am too old for a vent.": [
+23.357,
+6.677
+],
+"Teo is burning the ledgers under the pigeon loft. The birds like the warmth.": [
+30.285,
+5.141
+],
+"Pigeons mate for life. Landlords come and go.": [
+35.676,
+3.477
+],
+"They don't mind the rain. They mind the helicopters.": [
+39.403,
+3.307
+]
+},
+"you": {
+"They're in the cradle. On the side of The Meridian.": [
+0,
+3.179
+]
+},
+"corrigan": {
+"Somebody is breaking my windows. I would like him to stop.": [
+0,
+3.904
+],
+"Six roofs. I am paying forty men and one of you washes windows for a living.": [
+4.154,
+5.333
+],
+"Fine. You and me, then. You know where I am. It is the tall one.": [
+9.737,
+4.459
+],
+"What am I paying you people for?": [
+14.446,
+2.112
+],
+"Get me off this roof.": [
+16.808,
+1.515
+]
+},
+"voice": {
+"One of Corrigan's collectors.": [
+0,
+2.176
+],
+"Green coat.": [
+2.426,
+1.216
+],
+"Red coat.": [
+3.892,
+1.131
+],
+"Yellow coat.": [
+5.273,
+1.216
+],
+"White coat.": [
+6.739,
+1.067
+],
+"Blue coat.": [
+8.055,
+1.024
+],
+"On the roof of Harbour Mutual.": [
+9.329,
+2.645
+],
+"On the roof of Tessel Bank.": [
+12.225,
+2.219
+],
+"On the roof of Cold Store.": [
+14.693,
+2.432
+],
+"On the roof of Lantern Building.": [
+17.375,
+2.624
+],
+"On the roof of The Exchange.": [
+20.249,
+2.432
+],
+"On the roof of Sun Court.": [
+22.931,
+2.283
+],
+"On the roof of The Meridian.": [
+25.464,
+2.411
+],
+"On the roof of Dye Works.": [
+28.125,
+2.283
+],
+"On the roof of Halcyon Flats.": [
+30.657,
+2.368
+],
+"On the roof of Telephone House.": [
+33.275,
+2.56
+],
+"160 if you do it the way I said. Half if you do not.": [
+36.085,
+4.224
+],
+"One shot to the head.": [
+40.559,
+2.027
+],
+"240 if you do it the way I said. Half if you do not.": [
+42.836,
+4.203
+],
+"From ninety metres or more.": [
+47.289,
+2.368
+],
+"260 if you do it the way I said. Half if you do not.": [
+49.907,
+4.288
+],
+"Through a window.": [
+54.445,
+1.344
+],
+"280 if you do it the way I said. Half if you do not.": [
+56.039,
+4.032
+],
+"Nobody else is to notice.": [
+60.321,
+2.283
+],
+"270 if you do it the way I said. Half if you do not.": [
+62.853,
+4.267
+]
+},
+"guard0": {
+"There! On the roof!": [
+0,
+0.853
+],
+"I see him!": [
+1.103,
+0.683
+],
+"Contact! Contact!": [
+2.036,
+1.088
+],
+"He's right there!": [
+3.374,
+0.875
+],
+"Window washer! Get him!": [
+4.499,
+1.173
+],
+"What was that?": [
+5.922,
+0.725
+],
+"Did you hear that?": [
+6.897,
+0.832
+],
+"Who broke that?": [
+7.979,
+0.853
+],
+"Check that out.": [
+9.083,
+0.832
+],
+"Something moved.": [
+10.165,
+0.853
+],
+"He's gone.": [
+11.268,
+0.661
+],
+"Where did he go?": [
+12.179,
+0.811
+],
+"Lost him.": [
+13.24,
+0.64
+],
+"Keep looking.": [
+14.13,
+0.768
+],
+"Man down!": [
+15.148,
+0.683
+],
+"He's hit! He's hit!": [
+16.081,
+0.981
+],
+"Sniper!": [
+17.312,
+0.661
+],
+"Get off the edge!": [
+18.223,
+0.811
+],
+"All units, he is here.": [
+19.284,
+1.067
+],
+"Send the helicopter.": [
+20.601,
+1.067
+],
+"I need people up here now.": [
+21.917,
+1.259
+],
+"I hate heights.": [
+23.426,
+0.811
+],
+"All this rain, and he gives us no coats.": [
+24.487,
+1.92
+],
+"Quiet tonight.": [
+26.657,
+0.832
+],
+"Watch your step. Glass.": [
+27.739,
+1.195
+],
+"When do we get paid?": [
+29.183,
+0.96
+],
+"My wife thinks I work in an office.": [
+30.393,
+1.643
+],
+"Come here!": [
+32.286,
+0.619
+],
+"You're done.": [
+33.155,
+0.597
+],
+"Hold still!": [
+34.002,
+0.704
+],
+"Go, go, go!": [
+34.956,
+0.811
+],
+"On the rope!": [
+36.017,
+0.64
+],
+"Down, down!": [
+36.907,
+0.747
+],
+"No, no, no!": [
+37.903,
+0.832
+],
+"Aaah!": [
+38.985,
+0.491
+],
+"Is that a radio?": [
+39.726,
+0.917
+],
+"Who's playing music?": [
+40.893,
+1.045
+]
+},
+"guard1": {
+"There! On the roof!": [
+0,
+0.96
+],
+"I see him!": [
+1.21,
+0.747
+],
+"Contact! Contact!": [
+2.207,
+1.216
+],
+"He's right there!": [
+3.673,
+0.96
+],
+"Window washer! Get him!": [
+4.883,
+1.323
+],
+"What was that?": [
+6.455,
+0.853
+],
+"Did you hear that?": [
+7.559,
+0.896
+],
+"Who broke that?": [
+8.705,
+0.917
+],
+"Check that out.": [
+9.872,
+0.896
+],
+"Something moved.": [
+11.018,
+0.96
+],
+"He's gone.": [
+12.228,
+0.747
+],
+"Where did he go?": [
+13.225,
+0.875
+],
+"Lost him.": [
+14.349,
+0.704
+],
+"Keep looking.": [
+15.303,
+0.811
+],
+"Man down!": [
+16.364,
+0.768
+],
+"He's hit! He's hit!": [
+17.382,
+1.131
+],
+"Sniper!": [
+18.763,
+0.725
+],
+"Get off the edge!": [
+19.738,
+0.981
+],
+"All units, he is here.": [
+20.969,
+1.216
+],
+"Send the helicopter.": [
+22.435,
+1.195
+],
+"I need people up here now.": [
+23.88,
+1.429
+],
+"I hate heights.": [
+25.559,
+0.939
+],
+"All this rain, and he gives us no coats.": [
+26.748,
+2.048
+],
+"Quiet tonight.": [
+29.046,
+0.917
+],
+"Watch your step. Glass.": [
+30.213,
+1.237
+],
+"When do we get paid?": [
+31.701,
+1.067
+],
+"My wife thinks I work in an office.": [
+33.017,
+1.771
+],
+"Come here!": [
+35.038,
+0.704
+],
+"You're done.": [
+35.992,
+0.704
+],
+"Hold still!": [
+36.946,
+0.789
+],
+"Go, go, go!": [
+37.985,
+0.96
+],
+"On the rope!": [
+39.195,
+0.789
+],
+"Down, down!": [
+40.235,
+0.832
+],
+"No, no, no!": [
+41.317,
+0.896
+],
+"Aaah!": [
+42.463,
+0.533
+],
+"Is that a radio?": [
+43.246,
+1.067
+],
+"Who's playing music?": [
+44.563,
+1.109
+]
+},
+"guard2": {
+"There! On the roof!": [
+0,
+0.917
+],
+"I see him!": [
+1.167,
+0.725
+],
+"Contact! Contact!": [
+2.143,
+1.109
+],
+"He's right there!": [
+3.502,
+0.832
+],
+"Window washer! Get him!": [
+4.584,
+1.237
+],
+"What was that?": [
+6.071,
+0.768
+],
+"Did you hear that?": [
+7.089,
+0.875
+],
+"Who broke that?": [
+8.214,
+0.939
+],
+"Check that out.": [
+9.403,
+0.811
+],
+"Something moved.": [
+10.463,
+0.917
+],
+"He's gone.": [
+11.631,
+0.683
+],
+"Where did he go?": [
+12.563,
+0.853
+],
+"Lost him.": [
+13.667,
+0.704
+],
+"Keep looking.": [
+14.621,
+0.789
+],
+"Man down!": [
+15.66,
+0.789
+],
+"He's hit! He's hit!": [
+16.699,
+1.024
+],
+"Sniper!": [
+17.973,
+0.661
+],
+"Get off the edge!": [
+18.885,
+0.875
+],
+"All units, he is here.": [
+20.009,
+1.131
+],
+"Send the helicopter.": [
+21.39,
+1.109
+],
+"I need people up here now.": [
+22.749,
+1.301
+],
+"I hate heights.": [
+24.301,
+0.811
+],
+"All this rain, and he gives us no coats.": [
+25.361,
+1.984
+],
+"Quiet tonight.": [
+27.595,
+0.875
+],
+"Watch your step. Glass.": [
+28.72,
+1.259
+],
+"When do we get paid?": [
+30.229,
+1.024
+],
+"My wife thinks I work in an office.": [
+31.503,
+1.685
+],
+"Come here!": [
+33.438,
+0.64
+],
+"You're done.": [
+34.328,
+0.64
+],
+"Hold still!": [
+35.218,
+0.725
+],
+"Go, go, go!": [
+36.193,
+0.896
+],
+"On the rope!": [
+37.339,
+0.683
+],
+"Down, down!": [
+38.272,
+0.789
+],
+"No, no, no!": [
+39.311,
+0.853
+],
+"Aaah!": [
+40.415,
+0.555
+],
+"Is that a radio?": [
+41.219,
+0.96
+],
+"Who's playing music?": [
+42.429,
+1.067
+]
+}
+}
