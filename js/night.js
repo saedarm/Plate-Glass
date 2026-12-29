@@ -1,0 +1,56 @@
+// The night around you: the opening, weather, roofs being attacked, and the people stuck up there.
+'use strict';
+const HARD = [{ name: 'Easy', about: 'You take less, they notice less.', hurt: .55, see: .65, aim: 1.6, men: 3, raid: 210 }, { name: 'Normal', about: 'How it was meant.', hurt: 1, see: 1, aim: 1, men: 4, raid: 170 }, { name: 'Hard', about: 'They shoot straight and you bleed.', hurt: 1.5, see: 1.35, aim: .78, men: 5, raid: 140 }];
+G.hard = () => HARD[G.save.diff] || HARD[1];
+
+// ---------- weather ----------
+const SKIES = {
+  rain: { fog: .0036, rain: .26, wind: 1, see: 1, bolt: 1 }, storm: { fog: .0052, rain: .5, wind: 2.2, see: .85, bolt: .5, say: 'The storm is getting worse. More thunder, more wind' },
+  fog: { fog: .015, rain: .05, wind: .3, see: .5, bolt: 1.5, say: 'Fog is rolling in. They see half as far, and so do you' }, clear: { fog: .0021, rain: 0, wind: .7, see: 1.15, bolt: 1.8, say: 'The rain has stopped. Everyone can see further' },
+};
+G.sky = { k: 'rain', t: 220, dawn: 0, ...SKIES.rain };
+G.stepSky = dt => { const w = G.sky; if ((w.t -= dt) <= 0) { const o = Object.keys(SKIES).filter(k => k !== w.k); w.k = o[Math.floor(Math.random() * o.length)]; w.t = 150 + Math.random() * 120; UI.note(SKIES[w.k].say || 'It is raining again'); } const s = SKIES[w.k]; for (const k of ['fog', 'rain', 'wind', 'see', 'bolt']) w[k] += (s[k] - w[k]) * Math.min(1, dt * .12); w.dawn += ((G.save.jobs.tower === 2 ? 1 : 0) - w.dawn) * Math.min(1, dt * .08); };
+
+// ---------- people stuck on roofs ----------
+const PEOPLE = [ // name, roof, shirt, skin, hair, voice, thanks, later
+  ['Marguerite', 0, '#8a4a78', '#e6b896', '#cfcfcf', 'resa', 'Forty years I have paid rent here, and they tied me to a pipe.', 'I am knitting. It is that or scream.'], ['Desmond', 2, '#3f6a86', '#5e3c28', '#1c1512', 'resb', 'I only came up to fix the aerial.', 'You can see my kitchen from here. The kettle is still on.'],
+  ['Ines', 3, '#c9a227', '#c08a64', '#2a1d16', 'resc', 'My brother is on the hospital roof. Is he all right?', 'He is fine. He is annoying, but he is fine.'], ['Walter', 5, '#4f7a4a', '#d9a07c', '#8d8d8d', 'resd', 'Mind the tomatoes on your way out.', 'Did they step on the tomatoes?'],
+  ['Pru', 7, '#a8443c', '#e6b896', '#a8443c', 'resa', 'I told them I knew a window washer. They laughed.', 'I told them. I did tell them.'], ['Hamid', 9, '#5a4a78', '#8a5a3c', '#1c1512', 'resb', 'I have a restaurant under this roof. You eat free. For ever.', 'Dumplings, when this is over. As many as you can carry.'],
+  ['Lottie', 13, '#d8407f', '#d9a07c', '#c9a35a', 'resc', 'They took my shoes too, if that helps.', 'Nice view, for a prison.'], ['Old Sal', 15, '#7a5a3c', '#c08a64', '#e8e8e8', 'resd', 'In my day we threw people like him in the harbour.', 'I can still throw. Point me at him.'],
+];
+const folkMesh = ([c, s, h]) => new T.Mesh(merged([[.46, .62, .26, 0, 1.1, 0, c], [.24, .27, .24, 0, 1.6, 0, s], [.27, .12, .27, 0, 1.75, -.02, h], [.27, .2, .08, 0, 1.62, -.12, h], [.05, .03, .02, -.06, 1.62, .125, '#161c21'], [.05, .03, .02, .06, 1.62, .125, '#161c21'], [.13, .55, .14, -.3, 1.12, 0, c], [.13, .55, .14, .3, 1.12, 0, c], [.18, .8, .2, -.12, .4, 0, '#2b333a'], [.18, .8, .2, .12, .4, 0, '#2b333a']]), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, emissive: c, emissiveIntensity: .2, flatShading: true }));
+G.buildPeople = () => {
+  const safe = i => { const l = W.lots[[11, 8, 12, 4][i % 4]], q = patrolOf(l), p = q[(2 + (i >> 2) * 2) % q.length]; return { x: p.x, y: l.h, z: p.z, l }; };
+  G.people = PEOPLE.map(([name, lot, c, s, h, voice, thanks, later], i) => { const l = W.lots[lot], q = patrolOf(l), t = q[q.length - 1], g = folkMesh([c, s, h]), rope = new T.Mesh(new T.BoxGeometry(.7, .09, .34).translate(0, 1.05, 0), new T.MeshBasicMaterial({ color: PAL.yellow })); g.add(rope); W.root.add(g); const o = { name, i, g, rope, voice, thanks, later, lot }; o.put = () => { const free = G.save.saved.includes(i), a = free ? safe(i) : { x: t.x, y: l.h - .5, z: t.z }; Object.assign(o, { x: a.x, y: free ? a.y : l.h, z: a.z }); g.position.set(a.x, a.y, a.z); rope.visible = !free; if (o.u) Object.assign(o.u, { x: o.x, y: o.y, z: o.z }); }; o.put();
+    o.u = use(o.x, o.y, o.z, 1.9, () => G.save.saved.includes(i) ? 'Talk to ' + name : 'Untie ' + name, () => { const sub = { who: name, voice }; if (G.save.saved.includes(i)) return UI.say([[name, later, null, voice]]); G.save.saved.push(i); rope.visible = false; g.position.y = l.h; S.crack(o); UI.radio(name, thanks, voice); G.pay(40, name + ' is free'); G.after(7, () => { flash(o.x, o.y + 1, o.z, '#cfe8ff', 2, .3); o.put(); }); if (G.save.saved.length >= PEOPLE.length) G.finish('people'); G.keep(); }); return o; });
+};
+
+// ---------- they want their roofs back ----------
+G.startRaid = l => { const n = G.hard().men, pts = patrolOf(l); G.raid = { l, t: G.hard().raid, n, in: false }; UI.radio('Nell', RADIO.raid); UI.note('Defend ' + l.name); const h = G.helis.filter(h => !h.dead && !h.boss && !h.squad)[0], q = pts.map((q, i) => [q, i, Math.hypot(q.x - G.p.x, q.z - G.p.z)]).filter(q => q[2] > 6 && nearSolids(q[0].x, q[0].z, 1.6).every(s => s.y + s.h < l.h + .5)).sort((a, b) => b[2] - a[2])[0]; if (h && q) h.squad = { l, y: l.h, pts, at: q[1], x: q[0].x, z: q[0].z, n: 0, t: 1, count: n, raid: true }; else { for (let i = 0; i < n; i++) { const k = i * 2 % pts.length; G.addFoe({ x: pts[k].x, y: l.h, z: pts[k].z, lot: l, pts, at: k, kind: i ? 'guard' : 'heavy', raid: true }); } G.raid.in = true; } };
+G.stepRaid = dt => {
+  const r = G.raid, e = $('#raid'); if (!r) { e.hidden = true; if (G.bossFight || !G.armed || G.helis.some(h => h.boss && !h.dead) || !G.save.freed.length) return; if ((G.raidIn -= dt) <= 0) { const c = G.save.freed.map(i => W.lots[i]).filter(l => l.crew && G.contract?.l !== l); if (c.length) G.startRaid(c[Math.floor(Math.random() * c.length)]); G.raidIn = 200 + Math.random() * 120; } return; }
+  if (!r.in && !G.helis.some(h => h.squad?.raid)) r.in = true; const left = G.foes.filter(f => f.raid && !f.dead).length; r.t -= dt; e.hidden = false; const s = Math.max(0, Math.ceil(r.t)); e.textContent = `Defend ${r.l.name}  ${s / 60 | 0}:${String(s % 60).padStart(2, '0')}  ${r.in ? left + ' left' : 'they are coming'}`;
+  if (r.in && !left) { G.raid = null; G.save.held++; G.pay(170, r.l.name + ' held'); G.save.gear.decoy++; S.good(); G.keep(); }
+  else if (r.t <= 0) { G.save.freed = G.save.freed.filter(i => i !== r.l.i); for (const f of G.foes) f.raid = false; G.raid = null; S.bad(); UI.radio('Nell', RADIO.lost); UI.note(r.l.name + ' is theirs again'); G.keep(); }
+};
+
+// ---------- the opening: hanging off the side of a building with no shoes on ----------
+G.startIntro = () => { const l = W.lots[10]; G.armed = false; Object.assign(G.p, { x: l.x, y: l.h - 1.8, z: l.z - 17.2, vx: 0, vy: 0, vz: 0, ground: true, top: l.h }); G.safe = { x: G.p.x, y: G.p.y, z: G.p.z }; G.yaw = .75; G.pitch = .12; G.intro = { t: 0, n: 0 }; const h = G.helis[0]; Object.assign(h, { x: l.x - 8, y: l.h + 13, z: l.z - 34, wp: 2 }); };
+G.stepIntro = dt => { const q = G.intro, l = W.lots[10], p = G.p, inCradle = Math.hypot(p.x - l.x, p.z - l.z + 17.2) < 6 && p.y < l.h + 1; if (!q) return; q.t += dt; const at = [[1.2, () => UI.radio('Odile', RADIO.intro1)], [8, () => { UI.radio('Odile', RADIO.intro2); G.tipQ = []; G.tip('line'); }], [16, () => { if (inCradle) { S.crack(p); G.shake = .5; UI.note('One cable has gone'); UI.sub('Guard', 'Cut the other one!'); G.voice.play('guard0', 'Cut the other one!', { where: { x: l.x, y: l.h, z: l.z - 14 } }); } }], [30, () => { if (inCradle && !p.zip) { S.boom(p); G.shake = .8; G.place(5); G.safe = { x: p.x, y: p.y, z: p.z }; UI.note('Your safety line swung you across to the Lantern Building'); } }]][q.n]; if (at && q.t > at[0]) { q.n++; at[1](); } if (!q.near && !inCradle && !p.zip && p.ground) { q.near = true; UI.radio('Odile', RADIO.intro3); } if (q.n < 4 && inCradle) G.shake = Math.max(G.shake, q.t > 16 ? .06 : .015); };
+G.endIntro = () => { G.intro = null; G.armed = true; delete G.save.flags.intro; G.crewFor(W.lots[5]); G.tip('move'); G.keep(); };
+
+// ---------- Corrigan ----------
+// Up close he fights on glass. Falling a floor hurts him far more than bullets do.
+const bossFight = (f, dt) => {
+  const p = G.p, b = G.bossFight, l = f.lot, d = Math.hypot(p.x - f.x, p.z - f.z), same = Math.abs(p.y - f.y) < 1.5, see = sees(f, f.x, f.y + 1.6, f.z); G.heat = Math.max(G.heat, 1); f.state = 'hunt'; f.last = { x: p.x, y: p.y, z: p.z };
+  const near = Math.abs(p.x - l.x) < 15 && Math.abs(p.z - l.z) < 15 && p.y > l.h - 1; b.away = near ? 0 : b.away + dt; if (b.away > 10) { G.bossFight = null; return G.bossFlee(f); }
+  if (f.hp <= 200 && !b.weak) { b.weak = 5; f.wind = 0; UI.radio('Corrigan', TAUNTS.weak); UI.note('He is finished. Kick him out'); } if (b.weak) { face(f, p.x, p.z, dt, 3); f.root.rotation.x = .25 + Math.sin(G.time * 9) * .04; if ((b.weak -= dt) <= .05) { G.bossFight = null; f.root.rotation.x = 0; return G.bossFlee(f); } return; }
+  if (!same || !see) { b.lost += dt; if (b.lost > 5.5) { b.lost = 0; const y = l.h + clamp(Math.round((p.y - l.h) / 4.4), 0, 2) * 4.4, q = patrol(l, y, 12, 11, 9).sort((a, c) => Math.hypot(c.x - p.x, c.z - p.z) - Math.hypot(a.x - p.x, a.z - p.z))[0]; if (q && p.y < l.top - 1) { Object.assign(f, { x: q.x, y, z: q.z, drop: false, vy: 0 }); UI.radio('Corrigan', TAUNTS.stairs); } } } else b.lost = 0;
+  if (same) { if (d > 8.5 || !see) steer(f, p.x, p.z, 3.2, dt); else { b.side ||= 1; if (!steer(f, f.x + (p.z - f.z) * b.side, f.z - (p.x - f.x) * b.side, 2.1, dt)) b.side *= -1; face(f, p.x, p.z, dt, 9); } if (brawl(f, dt)) return; } else face(f, p.x, p.z, dt, 6);
+  if (see) { f.fire -= dt; if (f.fire <= 0) { f.shots = (f.shots || 0) + 1; f.fire = f.shots % 6 ? .13 : 1.9; foeShot(f.x + Math.sin(f.dir) * .7, f.y + 1.15, f.z + Math.cos(f.dir) * .7, see, 5, .62); } } b.nade -= dt; if (b.nade <= 0 && (see || !same)) { b.nade = 5.2; const t = .8, a = { x: f.x, y: f.y + 1.5, z: f.z }; S.tone(980, .2, 'square', 700, .1); G.nades.push({ x: a.x, y: a.y, z: a.z, vx: (p.x - a.x) / t, vy: (p.y - a.y) / t + 7 * t, vz: (p.z - a.z) / t, t: 1.75, m: mesh(new T.IcosahedronGeometry(.14), new T.MeshBasicMaterial({ color: '#ff5030' }), a.x, a.y, a.z) }); }
+};
+G.stepBoss = dt => {
+  const f = G.boss, p = G.p, e = $('#boss'); if (f && !f.dead && !G.bossFight && !f.fled && G.at === 6 && Math.abs(p.y - f.y) < 1.4 && !p.zip) { G.bossFight = { away: 0, lost: 0, nade: 3.5, weak: 0 }; UI.radio('Corrigan', TAUNTS.fight); G.after(4, () => G.tip('boss')); }
+  if (f?.dead) G.bossFight = null; e.hidden = !G.bossFight; if (G.bossFight) $('#boss i').style.width = clamp(f.hp / 700, 0, 1) * 100 + '%';
+  for (const g of G.nades) { g.t -= dt; const v = Math.hypot(g.vx, g.vy, g.vz) || 1, w = g.rest ? {} : G.cast(g, { x: g.vx / v, y: g.vy / v, z: g.vz / v }, v * dt); if (w.s) { if (g.vy < 0 && g.y - G.floorBelow(g.x, g.y + .2, g.z) < .8) g.rest = true; else { g.vx *= -.3; g.vz *= -.3; } } else if (!g.rest) { g.vy -= 14 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; } g.m.position.set(g.x, g.y, g.z); g.m.scale.setScalar(1 + (Math.sin(g.t * 30) > 0 ? .6 : 0)); if (g.t <= 0) { W.root.remove(g.m); G.boom(g.x, g.y, g.z, 3.4); } } G.nades = G.nades.filter(g => g.t > 0);
+};

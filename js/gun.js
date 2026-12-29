@@ -26,8 +26,14 @@ const buildGun = () => {
   P.push([.03, f.mag === 'ten' ? .15 : .08, .07, 0, f.mag === 'ten' ? -.1 : -.07, -.13, dk]); if (f.bolt !== 'semi') P.push([.06, .014, .014, .05, .02, .06, '#aab4ba']);
   P.push([.07, .06, .1, .005, -.055, -.32, '#c49072'], [.08, .08, .3, .05, -.12, -.2, '#26313a', .5, .3], [.06, .07, .09, 0, -.08, .11, '#c49072'], [.09, .09, .3, .03, -.15, .28, '#26313a', -.5]);
   if (gunModel) { hand.remove(gunModel); gunModel.geometry.dispose(); } gunModel = new T.Mesh(merged(P), new T.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .25, emissive: '#1b262c', flatShading: true })); gunModel.scale.setScalar(.82); hand.add(gunModel);
-  if (!pistolModel) { pistolModel = new T.Mesh(merged([[.035, .045, .2, 0, 0, -.1, '#39444d'], [.032, .11, .045, 0, -.06, -.02, dk, .2], [.06, .07, .08, 0, -.07, 0, '#c49072'], [.08, .08, .3, .02, -.12, .16, '#26313a', -.3]]), gunModel.material); hand.add(pistolModel); }
+  buildSide();
 };
+
+// ---------- side guns: your pistol, or whatever a guard dropped ----------
+const SIDE = { pistol: { name: 'Pistol', cool: .24, dmg: 34, spread: .012, noise: 34, kick: .012 }, smg: { name: 'Submachine gun', cool: .085, dmg: 23, spread: .03, noise: 95, kick: .009, auto: true, n: 36 }, shotgun: { name: 'Shotgun', cool: .85, dmg: 21, spread: .07, noise: 125, kick: .05, pellets: 8, n: 7 } };
+G.side = { k: 'pistol', n: 0 };
+const buildSide = () => { const dk = '#1a2127', arm = [[.06, .07, .08, 0, -.07, 0, '#c49072'], [.08, .08, .3, .02, -.12, .16, '#26313a', -.3]], P = { pistol: [[.035, .045, .2, 0, 0, -.1, '#39444d'], [.032, .11, .045, 0, -.06, -.02, dk, .2]], smg: [[.05, .07, .38, 0, 0, -.18, '#39444d'], [.025, .025, .2, 0, .005, -.45, '#55616a'], [.03, .2, .05, 0, -.12, -.24, dk, .1], [.032, .11, .045, 0, -.06, -.02, dk, .2], [.03, .06, .2, 0, 0, .1, dk]], shotgun: [[.05, .06, .3, 0, 0, -.12, '#39444d'], [.034, .034, .62, 0, .012, -.5, '#55616a'], [.05, .045, .2, 0, -.025, -.46, '#7a4a28'], [.045, .09, .26, 0, -.03, .12, '#7a4a28']] }[G.side.k]; if (pistolModel) { hand.remove(pistolModel); pistolModel.geometry.dispose(); } pistolModel = new T.Mesh(merged([...P, ...arm]), new T.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .25, emissive: '#1b262c', flatShading: true })); hand.add(pistolModel); };
+G.dropGun = f => { const k = f.kind === 'heavy' ? 'shotgun' : f.n % 4 === 0 ? 'shotgun' : f.n % 2 ? 'smg' : null, y = G.floorBelow(f.x, f.y + .3, f.z); if (!k || y < 32 || f.kx) return; const m = mesh(merged(k === 'smg' ? [[.08, .07, .55, 0, .06, 0, '#55616a'], [.06, .06, .2, .1, .06, 0, '#22292f']] : [[.06, .06, .95, 0, .06, 0, '#55616a'], [.08, .07, .3, 0, .06, .4, '#7a4a28']]), new T.MeshStandardMaterial({ vertexColors: true, emissive: '#ffb45a', emissiveIntensity: .35 }), f.x, y, f.z); m.rotation.y = f.n; const u = use(f.x, y, f.z, 1.6, () => u.gone ? '' : `Take the ${SIDE[k].name.toLowerCase()}`, () => { u.gone = true; W.root.remove(m); W.uses = W.uses.filter(q => q !== u); if (G.side.k === k) G.side.n += SIDE[k].n; else G.side = { k, n: SIDE[k].n }; buildSide(); G.weapon = 'pistol'; S.bolt(); }); G.after(90, () => { u.gone = true; W.root.remove(m); W.uses = W.uses.filter(q => q !== u); }); };
 
 // ---------- bullets ----------
 G.bullets = []; const GRAV = 9.8;
@@ -38,8 +44,9 @@ G.aimDir = () => { const y = G.yaw + G.sway.x, x = G.pitch + G.sway.y, c = Math.
 G.shotDir = () => { const a = G.aimDir(); if (!G.third || G.scoped > .8) return a; const e = G.eye(), w = G.cast(cam.position, a, 200, false), q = G.foeOnLine(cam.position, a, w.t); if (q) w.t = q.t; const x = cam.position.x + a.x * w.t - e.x, y = cam.position.y + a.y * w.t - e.y, z = cam.position.z + a.z * w.t - e.z, l = Math.hypot(x, y, z); return { x: x / l, y: y / l, z: z / l }; };
 G.masked = () => G.time < G.thunder.until || G.helis.some(h => !h.dead && Math.hypot(h.x - G.p.x, h.y - G.p.y, h.z - G.p.z) < 34);
 G.shoot = () => {
-  const p = G.p, e = G.eye(); if (G.weapon === 'pistol') {
-    if (G.cool > 0) return; G.cool = .24; const a = G.shotDir(), s = .012 + p.speed * .003, d = { x: a.x + (Math.random() - .5) * s, y: a.y + (Math.random() - .5) * s, z: a.z + (Math.random() - .5) * s }; G.bullets.push({ x: e.x, y: e.y, z: e.z, vx: d.x * 240, vy: d.y * 240, vz: d.z * 240, dmg: 34, kind: 'ball', life: .5, from: { ...e }, pistol: true }); S.shot(true); G.kick = .012; G.noise(p.x, p.y, p.z, G.masked() ? 10 : 34, 'shot'); return;
+  const p = G.p, e = G.eye(); if (!G.armed) return; if (G.weapon === 'pistol') {
+    if (G.cool > 0) return; const q = SIDE[G.side.k], a = G.shotDir(), s = q.spread + p.speed * .003 * (p.crouch ? .5 : 1); G.cool = q.cool; for (let i = 0; i < (q.pellets || 1); i++) { const r = () => (Math.random() + Math.random() - 1) * s, d = { x: a.x + r(), y: a.y + r(), z: a.z + r() }; G.bullets.push({ x: e.x, y: e.y, z: e.z, vx: d.x * 240, vy: d.y * 240, vz: d.z * 240, dmg: q.dmg, kind: 'ball', life: .5, from: { ...e }, pistol: true }); }
+    S.side(G.side.k); G.kick = q.kick; G.noise(p.x, p.y, p.z, G.masked() ? 12 : q.noise, 'shot'); if (q.n) { flash(e.x + a.x, e.y + a.y - .1, e.z + a.z, '#ffd49a', .9, .05); if (--G.side.n <= 0) { G.side = { k: 'pistol', n: 0 }; buildSide(); UI.note('Empty. Back to your pistol'); } } return;
   }
   if (G.cool > 0 || G.reloading > 0) return; if (G.rounds < 1) return G.reload();
   const k = G.ammo; if (k !== 'ball') { if (!G.save.ammo[k]) { G.ammo = 'ball'; S.click(); return UI.note('Out of ' + AMMO[k][0].toLowerCase() + ' rounds'); } G.save.ammo[k]--; }

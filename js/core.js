@@ -16,11 +16,13 @@ G.rng = seed => { let a = seed | 0; return () => { a = (a + 0x6D2B79F5) | 0; let
 
 // ---------- saves ----------
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(NAME + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(NAME + k, JSON.stringify(v)); } catch { } } };
-const fresh = () => ({ v: 1, room: '', lot: 4, money: 150, own: ['iron', 'open', 'x8', 'wood', 'stock', 'five'], fit: { barrel: 'iron', muzzle: 'open', scope: 'x8', stock: 'wood', bolt: 'stock', mag: 'five' }, paint: 0, ammo: { ap: 4, burst: 4, quiet: 0 }, wear: [], jobs: {}, freed: [], down: {}, birds: [], jams: [], calls: 0, debts: [], gear: { decoy: 2, wire: 1, hook: 1 }, look: { skin: 1, hair: 0, hat: 0, top: 0, legs: 0 }, stats: { kills: 0, heads: 0, far: 0, glass: 0, helis: 0 }, tips: [], flags: {} });
-G.load = () => { const s = store.get('-save'); return s && s.v === 1 ? { ...fresh(), ...s } : null; };   // missing fields get defaults, so old saves keep working
-G.keep = () => store.set('-save', G.save);
+const fresh = () => ({ v: 1, diff: 1, saved: [], held: 0, room: '', lot: 4, money: 150, own: ['iron', 'open', 'x8', 'wood', 'stock', 'five'], fit: { barrel: 'iron', muzzle: 'open', scope: 'x8', stock: 'wood', bolt: 'stock', mag: 'five' }, paint: 0, ammo: { ap: 4, burst: 4, quiet: 0 }, wear: [], jobs: {}, freed: [], down: {}, birds: [], jams: [], calls: 0, debts: [], gear: { decoy: 2, wire: 1, hook: 1 }, look: { skin: 1, hair: 0, hat: 0, top: 0, legs: 0 }, stats: { kills: 0, heads: 0, far: 0, glass: 0, helis: 0 }, tips: [], flags: {} });
+// Three saves. The first keeps the old name, so saves from earlier versions still load.
+G.slot = store.get('-slot') || 0; const slotKey = n => '-save' + (n || '');
+G.load = (n = G.slot) => { const s = store.get(slotKey(n)); return s && s.v === 1 ? { ...fresh(), ...s } : null; };   // missing fields get defaults, so old saves keep working
+G.keep = () => store.set(slotKey(G.slot), G.save);
 G.save = G.load() || fresh();
-G.set = { sfx: .7, music: .5, voice: .9, look: 1, mute: false, cam: true, ...store.get('-settings') };
+G.set = { sfx: .7, music: .5, voice: .9, look: 1, mute: false, cam: true, subs: true, keys: {}, ...store.get('-settings') };
 G.keepSettings = () => { store.set('-settings', G.set); S.level(); };
 
 // ---------- timers that die with the room ----------
@@ -30,16 +32,21 @@ G.clearTimers = () => { timers = []; };
 
 // ---------- sound ----------
 const S = G.snd = {
-  init() { if (this.ctx || !(window.AudioContext || window.webkitAudioContext)) return this.ctx?.resume(); this.ctx = new (window.AudioContext || window.webkitAudioContext)(); for (const k of ['sfx', 'music', 'voice']) { this[k] = this.ctx.createGain(); this[k].connect(this.ctx.destination); } this.level(); G.voice.load(); },
+  init() { if (this.ctx || !(window.AudioContext || window.webkitAudioContext)) return this.ctx?.resume(); this.ctx = new (window.AudioContext || window.webkitAudioContext)(); for (const k of ['sfx', 'music', 'voice']) { this[k] = this.ctx.createGain(); this[k].connect(this.ctx.destination); } this.level(); G.voice.load(); this.loadGuns(); },
   level() { if (this.ctx) for (const k of ['sfx', 'music', 'voice']) this[k].gain.value = G.set.mute ? 0 : G.set[k]; },
   tone(f, len = .12, type = 'triangle', to = f, vol = .25, bus = 'sfx') { if (!this.ctx || G.manual) return; const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(this[bus]); o.start(t); o.stop(t + len); },
   // Noise bursts make shots, glass, rain and thunder. where: a place in the world, quieter with distance.
   buf() { if (!this._b) { const n = this.ctx.sampleRate * 2, b = this._b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return this._b; },
   hiss(len, f0, f1, vol = .4, type = 'lowpass', where, delay = 0, q = .7) { if (!this.ctx || G.manual) return; const c = this.ctx, t = c.currentTime + delay, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.buf(); s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); if (where) { const d = Math.hypot(where.x - G.p.x, where.y - G.p.y, where.z - G.p.z); vol *= 1 / (1 + d / 18); } g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f).connect(g); let out = g; if (where && c.createStereoPanner) { const p = c.createStereoPanner(), a = Math.atan2(where.x - G.p.x, -(where.z - G.p.z)) + G.yaw; p.pan.value = clamp(Math.sin(a) * .8, -1, 1); g.connect(p); out = p; } out.connect(this.sfx); s.start(t, Math.random()); s.stop(t + len); },
-  shot(quiet) { if (quiet) { this.hiss(.14, 2600, 300, .5); this.tone(160, .07, 'square', 60, .12); } else { this.hiss(.09, 9000, 1500, .9); this.hiss(1.1, 1500, 90, .7); this.hiss(1.8, 500, 60, .3, 'lowpass', null, .22); this.tone(95, .22, 'sine', 32, .6); } },
+  // Real recordings from The Free Firearm Sound Library (public domain). If they haven't loaded, the made-up ones play.
+  loadGuns() { if (this.guns) return; this.guns = {}; for (const n of ['rifle1', 'rifle2', 'shotgun1', 'shotgun2', 'smg1', 'smg2', 'smg3', 'pistol1', 'guard1', 'guard2', 'zing1', 'zing2']) fetch(`sfx/${n}.mp3`).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .03) i++; this.guns[n] = { b, at: Math.max(0, i / b.sampleRate - .002) }; }).catch(() => { }); },
+  gun(kind, vol = .8, where, low) { const l = Object.keys(this.guns || {}).filter(k => k.startsWith(kind)); if (!this.ctx || G.manual) return true; if (!l.length) return false; const c = this.ctx, q = this.guns[l[Math.floor(Math.random() * l.length)]], s = c.createBufferSource(), g = c.createGain(); s.buffer = q.b; s.playbackRate.value = .96 + Math.random() * .08; let n = s; if (where) { const d = Math.hypot(where.x - G.p.x, where.y - G.p.y, where.z - G.p.z); vol /= 1 + d / 30; low = Math.min(low || 2e4, 16000 / (1 + d / 45)); } if (low) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = low; n.connect(f); n = f; } if (where && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(Math.sin(Math.atan2(where.x - G.p.x, -(where.z - G.p.z)) + G.yaw) * .8, -1, 1); n.connect(p); n = p; } g.gain.value = vol; n.connect(g).connect(this.sfx); s.start(c.currentTime, q.at); return true; },
+  side(k) { if (k === 'pistol') { if (this.gun('pistol', .5, null, 1500)) return; this.fake(true); } else if (!this.gun(k, .85)) this.fake(false); },
+  shot(quiet) { if (quiet) { if (!this.gun('pistol', .55, null, 1100)) this.fake(true); } else if (!this.gun('rifle', 1.1)) this.fake(false); },
+  fake(quiet) { if (quiet) { this.hiss(.14, 2600, 300, .5); this.tone(160, .07, 'square', 60, .12); } else { this.hiss(.09, 9000, 1500, .9); this.hiss(1.1, 1500, 90, .7); this.hiss(1.8, 500, 60, .3, 'lowpass', null, .22); this.tone(95, .22, 'sine', 32, .6); } },
   bolt() { this.hiss(.05, 5000, 2500, .22, 'bandpass'); this.hiss(.06, 3500, 1800, .25, 'bandpass', null, .2); }, click() { this.hiss(.03, 4000, 3000, .2, 'bandpass'); },
   glass(w) { this.hiss(.35, 8500, 3800, .8, 'highpass', w); for (let i = 0; i < 5; i++) this.hiss(.12, 5200 + i * 700, 6500, .5, 'bandpass', w, .08 + i * .07 + Math.random() * .05, 14); }, crack(w) { this.hiss(.12, 6000, 3000, .6, 'highpass', w); },
-  crunch() { this.hiss(.07, 6500, 4000, .22, 'bandpass', null, 0, 5); this.hiss(.05, 7500, 5000, .16, 'bandpass', null, .04, 8); }, thud(w) { this.hiss(.16, 380, 80, .7, 'lowpass', w); }, enemy(w) { this.hiss(.2, 3800, 300, .9, 'lowpass', w); }, zing() { this.hiss(.12, 7000, 1800, .35, 'bandpass', null, 0, 6); },
+  crunch() { this.hiss(.07, 6500, 4000, .22, 'bandpass', null, 0, 5); this.hiss(.05, 7500, 5000, .16, 'bandpass', null, .04, 8); }, thud(w) { this.hiss(.16, 380, 80, .7, 'lowpass', w); }, enemy(w) { if (!this.gun('guard', 1, w)) this.hiss(.2, 3800, 300, .9, 'lowpass', w); }, zing() { if (!this.gun('zing', .7)) this.hiss(.12, 7000, 1800, .35, 'bandpass', null, 0, 6); },
   thunder() { this.hiss(4.2, 260, 40, 1.1); this.hiss(1.4, 700, 90, .5, 'lowpass', null, .1); }, boom(w) { this.hiss(2.4, 1200, 45, 1.6, 'lowpass', w); }, whirr() { this.hiss(.8, 900, 2600, .16, 'bandpass', null, 0, 4); },
   jump() { this.hiss(.08, 700, 300, .16); }, land() { this.hiss(.1, 500, 120, .35); }, hurt() { this.tone(130, .18, 'sawtooth', 70, .2); },
   good() { [392, 523, 659].forEach((f, i) => setTimeout(() => this.tone(f, .22, 'triangle', f, .16), i * 90)); }, bad() { this.tone(180, .3, 'sawtooth', 90, .12); }, blip() { this.tone(620, .03, 'square', 600, .03); },
@@ -49,9 +56,15 @@ const S = G.snd = {
 };
 
 // ---------- input: k is held down, hit is pressed this frame ----------
-const I = window.I = { k: {}, hit: {}, stick: { x: 0, y: 0 }, look: { x: 0, y: 0 }, pointer: null, touch: false, pad: false };
-I.MAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'use', Enter: 'use', Space: 'jump', KeyC: 'crouch', KeyF: 'line', KeyR: 'reload', KeyQ: 'swap', KeyX: 'ammo', Tab: 'kit', Escape: 'menu', KeyV: 'punch', KeyG: 'gadget', KeyZ: 'pick', KeyB: 'view', KeyT: 'track', KeyN: 'mute' };
-addEventListener('keydown', e => { const a = I.MAP[e.code]; if (!a || e.target.matches?.('button, input') && (e.code === 'Enter' || e.code === 'Space' || e.code.startsWith('Arrow'))) return; e.preventDefault(); if (!e.repeat) I.hit[a] = true; I.k[a] = true; S.init(); });
+const I = window.I = { wait: null, k: {}, hit: {}, stick: { x: 0, y: 0 }, look: { x: 0, y: 0 }, pointer: null, touch: false, pad: false };
+I.BASE = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'use', Enter: 'use', Space: 'jump', KeyC: 'crouch', KeyF: 'line', KeyR: 'reload', KeyQ: 'swap', KeyX: 'ammo', Tab: 'kit', Escape: 'menu', KeyV: 'punch', KeyG: 'gadget', KeyZ: 'pick', KeyB: 'view', KeyT: 'track', KeyN: 'mute' };
+// Keys can be changed. G.set.keys holds only the changes.
+I.ACTS = { up: 'Forward', down: 'Back', left: 'Left', right: 'Right', run: 'Run, hold breath', jump: 'Jump, climb', crouch: 'Crouch', use: 'Use, talk', line: 'Throw a line', reload: 'Reload', swap: 'Rifle or side gun', ammo: 'Change rounds', punch: 'Punch', gadget: 'Use gadget', pick: 'Change gadget', view: 'Third person', track: 'Next record', kit: 'Map and kit', mute: 'Mute' };
+I.code = a => G.set.keys[a] || Object.keys(I.BASE).find(c => I.BASE[c] === a);
+I.remap = () => { I.MAP = {}; for (const c in I.BASE) if (!G.set.keys[I.BASE[c]] || c.startsWith('Arrow')) I.MAP[c] = I.BASE[c]; for (const a in G.set.keys) I.MAP[G.set.keys[a]] = a; };
+I.bind = (a, c) => { if (c === 'Escape') return; const old = I.code(a), other = Object.keys(I.ACTS).find(b => b !== a && I.code(b) === c); G.set.keys[a] = c; if (other) G.set.keys[other] = old; I.remap(); G.keepSettings(); };
+const K = a => (I.code(a) || '').replace(/^Key|^Digit|Left$|Right$/g, '').replace(/^Arrow(.+)/, '$1 arrow') || I.code(a); I.remap();
+addEventListener('keydown', e => { if (I.wait) { e.preventDefault(); const a = I.wait; I.wait = null; I.bind(a, e.code); UI.keyPage(); return; } const a = I.MAP[e.code]; if (!a || e.target.matches?.('button, input') && (e.code === 'Enter' || e.code === 'Space' || e.code.startsWith('Arrow'))) return; e.preventDefault(); if (!e.repeat) I.hit[a] = true; I.k[a] = true; S.init(); });
 addEventListener('keyup', e => { const a = I.MAP[e.code]; if (a) I.k[a] = false; });
 addEventListener('blur', () => { I.k = {}; });
 const view = $('#view'), fingers = {};

@@ -16,6 +16,8 @@
   #hud strong { display: block; font-size: 34px; font-weight: 700; line-height: 1.1; color: #d8f8fb; } #hud strong small { font-size: 20px; }
   #hpbox { position: absolute; left: 24px; bottom: 132px; width: 150px; height: 6px; background: #0009; } #hp { height: 100%; background: #a5e8ef; } #hpbox.low #hp { background: #ff4b4b; }
   #watch, #nerve { position: absolute; left: 50%; top: 88px; transform: translateX(-50%); text-align: center; font-weight: 600; } #watch i, #nerve i { display: block; height: 4px; margin: 2px auto; background: currentColor; } #watch, #nerve { width: 170px; } #watch.seen { color: #ffd24a; } #watch.hunted { color: #ff5a5a; } #nerve { top: 128px; color: #ff9a5a; }
+  #raid { position: absolute; left: 24px; top: 66px; font-size: 24px; font-weight: 600; color: #ff7a6a; white-space: pre; } #boss { position: absolute; left: 50%; top: 194px; transform: translateX(-50%); width: min(420px, 70vw); text-align: center; font-size: 24px; font-weight: 700; color: #ffd0a0; } #boss i { display: block; height: 8px; background: #ff5a5a; } #subs { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); color: #ffe6c0; text-align: center; width: min(560px, 60vw); }
+  button small { display: block; font-weight: 500; font-size: 17px; } .slots { display: flex; flex-wrap: wrap; gap: 10px; } .slots div { display: grid; gap: 6px; align-content: start; } .slots button { min-width: 170px; text-align: left; } .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px; width: 100%; } .keys button { display: flex; justify-content: space-between; background: #13222b; color: #cdeef2; padding: 8px 14px; } .keys button.on { background: #1d4553; } .keys b { color: #ffb45a; }
   #mask { position: absolute; left: 50%; top: 162px; transform: translateX(-50%); font-weight: 600; color: #fff; white-space: nowrap; }
   #where { position: absolute; left: 24px; top: 20px; font-size: 32px; font-weight: 700; color: #fff; opacity: 0; } #where.go { animation: where 3.6s; } @keyframes where { 12%, 70% { opacity: 1; } }
   #notes { position: absolute; right: 24px; top: 92px; text-align: right; } #notes p { margin: 0 0 4px; } #notes b { color: #ffd24a; }
@@ -29,7 +31,7 @@
   #prompt { position: absolute; left: 50%; bottom: 25%; transform: translateX(-50%); padding: 4px 14px; background: #05080bcc; white-space: nowrap; font-size: 22px; color: #fff; } #prompt b { color: #ff8a2a; margin-right: 10px; }
   #talk { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(680px, calc(100vw - 32px)); padding: 18px 24px; background: #0a1319f2; font-size: 25px; line-height: 1.3; color: #fff; cursor: pointer; } #talk b { display: block; color: #ffb45a; } #talk small { display: block; margin-top: 6px; font-size: 17px; color: #7fb4bc; }
   #menu { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; gap: 14px; padding: 28px clamp(20px, 7vw, 110px); background: #05080be0; overflow: auto; touch-action: pan-y; } #menu.title { background: linear-gradient(90deg, #05080bf2 10%, #05080b99 45%, transparent 75%); } #menu.kit { justify-content: flex-start; background: #05080bf2; }
-  #menu h1 { margin: 0; font-size: clamp(64px, 13vw, 150px); font-weight: 700; line-height: .86; color: #f2fdff; } #menu.title h1 { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(107deg, transparent 63.6%, #05080b 63.8% 64.3%, transparent 64.5%), linear-gradient(68deg, transparent 58.7%, #05080b 58.9% 59.4%, transparent 59.6%), linear-gradient(153deg, transparent 54%, #05080b 54.3% 55.4%, transparent 55.7%), linear-gradient(#f2fdff, #a9dfe8); }
+  #menu h1 { margin: 0; padding-bottom: .1em; font-size: clamp(64px, 13vw, 150px); font-weight: 700; line-height: .86; color: #f2fdff; } #menu.title h1 { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(107deg, transparent 63.6%, #05080b 63.8% 64.3%, transparent 64.5%), linear-gradient(68deg, transparent 58.7%, #05080b 58.9% 59.4%, transparent 59.6%), linear-gradient(153deg, transparent 54%, #05080b 54.3% 55.4%, transparent 55.7%), linear-gradient(#f2fdff, #a9dfe8); }
   #menu p { margin: 0; max-width: 52ch; font-size: 22px; } #menu .dim { color: #7fa4ab; font-size: 19px; } h2 { margin: 0 0 6px; font-size: 24px; color: #fff; }
   button { font: 600 21px/1.2 "Barlow Condensed", "Arial Narrow", sans-serif; color: #180404; background: #ff5a5a; border: 0; padding: 10px 24px; min-height: 46px; cursor: pointer; } button.quiet { background: none; color: #cdeef2; box-shadow: inset 0 0 0 2px #4f8f99; } button:hover:not(:disabled) { filter: brightness(1.15); } button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } button:disabled { cursor: default; opacity: .5; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin: 8px 0 0; font-size: 18px; } dt { color: #ffb45a; } dd { margin: 0; }
@@ -57,7 +59,7 @@
     <text id="rng" x="-440" y="-24"></text><text id="wnd" class="s" x="-440" y="44"></text><path id="arr" d="M0 -16L8 10L0 4L-8 10Z" fill="#a5e8ef"/><text id="zm" x="440" y="-24" text-anchor="end"></text><text id="hld" class="s" x="440" y="44" text-anchor="end"></text><text id="hld2" class="s" x="440" y="78" text-anchor="end"></text><text id="ans" class="s" y="370" text-anchor="middle" style="fill:#ff7a7a"></text><rect x="-80" y="392" width="160" height="6" fill="#0008"/><rect id="br" x="-80" y="392" width="160" height="6" fill="#a5e8ef"/>
   </svg>
   <canvas id="compass" width="640" height="60"></canvas><div id="where"></div><div id="watch" hidden><span></span><i></i></div><div id="nerve" hidden>Gunmen getting nervous<i></i></div><div id="mask" hidden></div>
-  <div id="notes"></div><div id="radio" hidden></div><div id="tip" hidden></div><div id="hpbox"><div id="hp"></div></div><div id="left"></div><div id="right"></div>
+  <div id="raid" hidden></div><div id="boss" hidden>Corrigan<i></i></div><div id="subs" hidden></div><div id="notes"></div><div id="radio" hidden></div><div id="tip" hidden></div><div id="hpbox"><div id="hp"></div></div><div id="left"></div><div id="right"></div>
   <div class="hook" hidden></div><div class="hook" hidden></div><div class="hook" hidden></div><div id="dot"></div><div id="hit"></div><div id="from"></div><div id="prompt" hidden></div>
 </div>
 <div id="talk" hidden></div>
@@ -74,6 +76,7 @@
 <script src="js/foes.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/you.js"></script>
+<script src="js/night.js"></script>
 <script src="js/jobs.js"></script>
 <script src="js/game.js"></script>
 </body>

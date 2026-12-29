@@ -51,6 +51,26 @@
 "You're on my floor. Again.": [
 43.043,
 1.6
+],
+"Are you still hanging off the side of The Meridian? Look up. Slowly.": [
+44.893,
+3.477
+],
+"He has put men on every roof, and those ones have a saw. Throw your line at an orange hook and go. Now!": [
+48.62,
+5.76
+],
+"Good. Keep coming west, to my roof. Follow the blue glass sign.": [
+54.63,
+3.499
+],
+"You left this with me nine years ago. You said you were finished with it.": [
+58.379,
+3.627
+],
+"I kept it oiled.": [
+62.255,
+1.301
 ]
 },
 "nell": {
@@ -89,6 +109,14 @@
 "Ropes! They are coming down on ropes!": [
 49.275,
 2.667
+],
+"They want one of our roofs back. Get over there and say no.": [
+52.191,
+4.629
+],
+"We lost that one. We can take it again.": [
+57.071,
+3.349
 ]
 },
 "sen": {
@@ -116,20 +144,32 @@
 28.685,
 2.389
 ],
-"I'd ask you to stop, but I've seen who you're shooting at.": [
+"There are eight people unaccounted for. Tied up on roofs, so nobody argues with the wrecking crews.": [
 31.324,
+5.312
+],
+"Cut them loose. They know the way across. They have lived here longer than he has owned it.": [
+36.886,
+4.203
+],
+"That is all eight. I have run out of blankets.": [
+41.339,
+2.773
+],
+"I'd ask you to stop, but I've seen who you're shooting at.": [
+44.362,
 2.901
 ],
 "Glass cuts are the easy ones. Clean edges.": [
-34.475,
+47.513,
 2.773
 ],
 "You hit one of ours. She can walk. Stop, and start again when they settle.": [
-37.499,
+50.537,
 3.712
 ],
 "They've moved the guests inside. Give it a minute and they'll come back up.": [
-41.461,
+54.499,
 3.733
 ]
 },
@@ -171,6 +211,10 @@
 "They're in the cradle. On the side of The Meridian.": [
 0,
 3.179
+],
+"I was.": [
+3.429,
+0.917
 ]
 },
 "corrigan": {
@@ -193,6 +237,18 @@
 "Get me off this roof.": [
 16.808,
 1.515
+],
+"The window washer. You are standing on my floor. Do you know what it costs?": [
+18.573,
+4.651
+],
+"Wait. Wait. We can talk about the rent.": [
+23.473,
+2.773
+],
+"There are stairs, you know.": [
+26.497,
+2.048
 ]
 },
 "voice": {
@@ -434,17 +490,17 @@
 37.903,
 0.832
 ],
-"Aaah!": [
-38.985,
-0.491
-],
 "Is that a radio?": [
-39.726,
+38.985,
 0.917
 ],
 "Who's playing music?": [
-40.893,
+40.153,
 1.045
+],
+"Cut the other one!": [
+41.448,
+0.811
 ]
 },
 "guard1": {
@@ -745,6 +801,78 @@
 "Who's playing music?": [
 42.429,
 1.067
+]
+},
+"resa": {
+"Forty years I have paid rent here, and they tied me to a pipe.": [
+0,
+3.669
+],
+"I am knitting. It is that or scream.": [
+3.919,
+2.368
+],
+"I told them I knew a window washer. They laughed.": [
+6.537,
+3.093
+],
+"I told them. I did tell them.": [
+9.881,
+2.048
+]
+},
+"resb": {
+"I only came up to fix the aerial.": [
+0,
+2.283
+],
+"You can see my kitchen from here. The kettle is still on.": [
+2.533,
+2.859
+],
+"I have a restaurant under this roof. You eat free. For ever.": [
+5.641,
+3.008
+],
+"Dumplings, when this is over. As many as you can carry.": [
+8.899,
+2.859
+]
+},
+"resc": {
+"My brother is on the hospital roof. Is he all right?": [
+0,
+2.901
+],
+"He is fine. He is annoying, but he is fine.": [
+3.151,
+2.368
+],
+"They took my shoes too, if that helps.": [
+5.769,
+1.941
+],
+"Nice view, for a prison.": [
+7.961,
+1.323
+]
+},
+"resd": {
+"Mind the tomatoes on your way out.": [
+0,
+2.411
+],
+"Did they step on the tomatoes?": [
+2.661,
+2.133
+],
+"In my day we threw people like him in the harbour.": [
+5.044,
+3.136
+],
+"I can still throw. Point me at him.": [
+8.43,
+2.475
 ]
 }
 }
